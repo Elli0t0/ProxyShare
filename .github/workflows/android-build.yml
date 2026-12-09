@@ -121,6 +121,10 @@ jobs:
 
       - name: Build release APK
         run: ./gradlew assembleRelease -PVERSION_CODE=$GITHUB_RUN_NUMBER
+
+      - name: Check hotspot keep rules
+        run: grep -q "hotspot.TetherService" app/proguard-rules.pro
+
       - name: Release APK size
         run: |
           apk=$(ls app/build/outputs/apk/release/*.apk)
