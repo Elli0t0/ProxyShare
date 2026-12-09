@@ -155,9 +155,10 @@ val cargoBuildRelease = tasks.register<Exec>("cargoBuildRelease") {
 // Go datapath build (gomobile). The userspace datapath in /datapath
 // (copied from shizzi, MIT; see THIRD_PARTY_NOTICES.md) is bound into
 // an AAR that the app packages. Nothing calls it from Kotlin yet.
+val datapathAar = layout.buildDirectory.file("gomobile/datapath.aar")
 val gomobileBind by tasks.registering(Exec::class) {
     val goModule = rootProject.layout.projectDirectory.dir("datapath")
-    val outputAar = layout.buildDirectory.file("gomobile/datapath.aar")
+    val outputAar = datapathAar
     inputs.dir(goModule)
     outputs.file(outputAar)
     val goBin = File(System.getProperty("user.home"), "go/bin")
@@ -210,7 +211,9 @@ dependencies {
     implementation(libs.zxing.core)
     // Userspace datapath (0.7.4): the Go module in /datapath, bound
     // into this AAR by gomobileBind above. Not called from Kotlin yet.
-    implementation(files(layout.buildDirectory.file("gomobile/datapath.aar")))
+    // builtBy: without the producer edge, AGP resolves the missing
+    // AAR at task-graph time and fails (path is null).
+    implementation(files(datapathAar).builtBy(gomobileBind))
     testImplementation(libs.junit)
     // Test-only: the real org.json, so parseLatestRelease can run on
     // the JVM (android.jar's org.json is a stub in unit tests).
