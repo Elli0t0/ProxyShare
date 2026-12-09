@@ -4,6 +4,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.ServiceConnection
 import android.os.IBinder
+import android.util.Log
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.withTimeout
@@ -19,6 +20,7 @@ object TetherClient {
     /** Bump when the AIDL contract changes; Shizuku replaces old helpers. */
     const val CONTRACT_VERSION = 1
 
+    private const val TAG = "TetherClient"
     private const val BIND_TIMEOUT_MS = 10_000L
 
     private var boundService: ITetherService? = null
@@ -63,9 +65,17 @@ object TetherClient {
             withTimeout(BIND_TIMEOUT_MS) { deferred.await() }
         } catch (timeout: TimeoutCancellationException) {
             pendingBind = null
+            // Technical detail goes to the log, not the screen.
+            Log.w(
+                TAG,
+                "bindUserService: no binder within ${BIND_TIMEOUT_MS}ms " +
+                    "(Shizuku version=${runCatching { Shizuku.getVersion() }.getOrNull()}, " +
+                    "UserServiceArgs version=$CONTRACT_VERSION)",
+                timeout,
+            )
             throw IllegalStateException(
-                "Shizuku returned no binder for the hotspot helper " +
-                    "within ${BIND_TIMEOUT_MS}ms.",
+                "The hotspot helper did not start. " +
+                    "Make sure Shizuku is running and try again.",
                 timeout,
             )
         }

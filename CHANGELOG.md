@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.7.6 — Hotspot helper keep rules (release fix)
+
+- Release builds: R8 keep rules for the Shizuku user service
+  (TetherService, ITetherService, rikka.shizuku,
+  hiddenapibypass), which Shizuku creates by reflection — without
+  them "Check this phone" timed out waiting for a binder. The
+  timeout message now says the helper did not start and to make
+  sure Shizuku is running, with the technical detail (Shizuku and
+  contract versions) in the log. CI fails if the keep rule goes
+  missing.
+
 ## 0.7.5 — Shizuku support and Hotspot Mode check
 
 - Settings gains one row, "Hotspot mode (no proxy)": Shizuku status

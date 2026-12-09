@@ -15,3 +15,16 @@
 -keep class io.github.elli0t0.proxyshare.engine.EngineListener {
     *;
 }
+
+# Hotspot Mode: Shizuku creates the user service by reflection.
+-keep class io.github.elli0t0.proxyshare.hotspot.TetherService { *; }
+-keep interface io.github.elli0t0.proxyshare.hotspot.ITetherService { *; }
+-keep class io.github.elli0t0.proxyshare.hotspot.ITetherService$* { *; }
+
+-keep class rikka.shizuku.** { *; }
+-dontwarn rikka.shizuku.**
+-keep class org.lsposed.hiddenapibypass.** { *; }
+-dontwarn org.lsposed.hiddenapibypass.**
+
+-keepattributes RuntimeVisibleAnnotations,RuntimeVisibleParameterAnnotations
+-keepattributes Signature,InnerClasses,EnclosingMethod
