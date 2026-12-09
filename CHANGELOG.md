@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.7.7 — Hotspot helper no-arg constructor
+
+- TetherService now has only the public no-arg constructor: Shizuku
+  v13 prefers a Context-taking constructor and builds that Context
+  via LoadedApk.makeApplication, which crashes on some ROMs before
+  the class is reached, so "Check this phone" never got a binder.
+  The Context is acquired lazily via ActivityThread system context
+  instead. Progress logs (tag ProxyShareTether) on service
+  creation, checkCompatibility start/end, and destroy.
+
 ## 0.7.6 — Hotspot helper keep rules (release fix)
 
 - Release builds: R8 keep rules for the Shizuku user service

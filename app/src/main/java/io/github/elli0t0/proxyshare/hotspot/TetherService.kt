@@ -3,6 +3,8 @@ package io.github.elli0t0.proxyshare.hotspot
 import android.annotation.SuppressLint
 import android.content.Context
 import android.os.Build
+import android.os.Process
+import android.util.Log
 import org.json.JSONArray
 import org.json.JSONObject
 import org.lsposed.hiddenapibypass.HiddenApiBypass
@@ -13,16 +15,18 @@ import kotlin.system.exitProcess
  * root under Sui). For now it only answers [checkCompatibility] and
  * [getContractVersion]; start/stop/getStatus are stubs until the
  * session step. No tethering happens here yet.
+ *
+ * ONLY a public no-arg constructor: Shizuku v13 prefers a
+ * Context-taking constructor and builds that Context via
+ * LoadedApk.makeApplication, which crashes on some ROMs before
+ * this class is ever reached. The Context is acquired lazily.
  */
-class TetherService : ITetherService.Stub {
+class TetherService : ITetherService.Stub() {
 
-    private val context: Context
+    private val context: Context by lazy { acquireSystemContext() }
 
-    @Suppress("unused")
-    constructor() : this(acquireSystemContext())
-
-    constructor(context: Context) {
-        this.context = context
+    init {
+        Log.i(TAG, "service created, pid=${Process.myPid()}, uid=${Process.myUid()}")
     }
 
     override fun start(vpnMode: String?, dnsServers: String?): String =
@@ -36,6 +40,7 @@ class TetherService : ITetherService.Stub {
 
     /** Shizuku asks the helper to exit when it is replaced or unbound. */
     override fun destroy() {
+        Log.i(TAG, "destroy")
         exitProcess(0)
     }
 
@@ -44,50 +49,55 @@ class TetherService : ITetherService.Stub {
      * needs exist on this device, plus the verdict from
      * [evaluateCompatibility].
      */
-    override fun checkCompatibility(): String = runCatching {
-        runCatching { HiddenApiBypass.addHiddenApiExemptions("L") }
-        val facts = CompatibilityFacts(
-            sdkInt = Build.VERSION.SDK_INT,
-            abis = Build.SUPPORTED_ABIS.toList(),
-            hasTestNetworkManager = hasTestNetworkManager(),
-            hasCreateTunInterface = hasMethod(
-                "android.net.TestNetworkManager", "createTunInterface",
-            ),
-            hasSetupTestNetwork = hasMethod(
-                "android.net.TestNetworkManager", "setupTestNetwork",
-            ),
-            hasTeardownTestNetwork = hasMethod(
-                "android.net.TestNetworkManager", "teardownTestNetwork",
-            ),
-            hasSetPreferTestNetworks = hasMethod(
-                "android.net.TetheringManager", "setPreferTestNetworks",
-            ),
-        )
-        val result = evaluateCompatibility(facts)
-        JSONObject().apply {
-            put("verdict", result.verdict.name)
-            put("reasons", JSONArray(result.reasons))
-            put("sdkInt", facts.sdkInt)
-            put("abis", JSONArray(facts.abis))
-            put("testNetworkManager", facts.hasTestNetworkManager)
-            put("createTunInterface", facts.hasCreateTunInterface)
-            put("setupTestNetwork", facts.hasSetupTestNetwork)
-            put("teardownTestNetwork", facts.hasTeardownTestNetwork)
-            put("setPreferTestNetworks", facts.hasSetPreferTestNetworks)
-        }.toString()
-    }.getOrElse { failure ->
-        JSONObject().apply {
-            put("verdict", "ERROR")
-            put(
-                "reasons",
-                JSONArray(
-                    listOf(
-                        "checkCompatibility: ${failure.javaClass.simpleName}: " +
-                            failure.message,
-                    ),
+    override fun checkCompatibility(): String {
+        Log.i(TAG, "checkCompatibility start")
+        val report = runCatching {
+            runCatching { HiddenApiBypass.addHiddenApiExemptions("L") }
+            val facts = CompatibilityFacts(
+                sdkInt = Build.VERSION.SDK_INT,
+                abis = Build.SUPPORTED_ABIS.toList(),
+                hasTestNetworkManager = hasTestNetworkManager(),
+                hasCreateTunInterface = hasMethod(
+                    "android.net.TestNetworkManager", "createTunInterface",
+                ),
+                hasSetupTestNetwork = hasMethod(
+                    "android.net.TestNetworkManager", "setupTestNetwork",
+                ),
+                hasTeardownTestNetwork = hasMethod(
+                    "android.net.TestNetworkManager", "teardownTestNetwork",
+                ),
+                hasSetPreferTestNetworks = hasMethod(
+                    "android.net.TetheringManager", "setPreferTestNetworks",
                 ),
             )
-        }.toString()
+            val result = evaluateCompatibility(facts)
+            JSONObject().apply {
+                put("verdict", result.verdict.name)
+                put("reasons", JSONArray(result.reasons))
+                put("sdkInt", facts.sdkInt)
+                put("abis", JSONArray(facts.abis))
+                put("testNetworkManager", facts.hasTestNetworkManager)
+                put("createTunInterface", facts.hasCreateTunInterface)
+                put("setupTestNetwork", facts.hasSetupTestNetwork)
+                put("teardownTestNetwork", facts.hasTeardownTestNetwork)
+                put("setPreferTestNetworks", facts.hasSetPreferTestNetworks)
+            }.toString()
+        }.getOrElse { failure ->
+            JSONObject().apply {
+                put("verdict", "ERROR")
+                put(
+                    "reasons",
+                    JSONArray(
+                        listOf(
+                            "checkCompatibility: ${failure.javaClass.simpleName}: " +
+                                failure.message,
+                        ),
+                    ),
+                )
+            }.toString()
+        }
+        Log.i(TAG, "checkCompatibility end: $report")
+        return report
     }
 
     @SuppressLint("WrongConstant")
@@ -111,6 +121,8 @@ class TetherService : ITetherService.Stub {
     }.toString()
 
     companion object {
+        private const val TAG = "ProxyShareTether"
+
         @SuppressLint("PrivateApi", "DiscouragedPrivateApi")
         private fun acquireSystemContext(): Context {
             val activityThread = Class.forName("android.app.ActivityThread")
