@@ -96,6 +96,7 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+        aidl = true
     }
 }
 
@@ -214,6 +215,11 @@ dependencies {
     // builtBy: without the producer edge, AGP resolves the missing
     // AAR at task-graph time and fails (path is null).
     implementation(files(datapathAar).builtBy(gomobileBind))
+    // Shizuku user service for Hotspot Mode (0.7.5): binder API,
+    // provider, and hidden-API exemption helper for the shell process.
+    implementation("dev.rikka.shizuku:api:13.1.5")
+    implementation("dev.rikka.shizuku:provider:13.1.5")
+    implementation("org.lsposed.hiddenapibypass:hiddenapibypass:4.3")
     testImplementation(libs.junit)
     // Test-only: the real org.json, so parseLatestRelease can run on
     // the JVM (android.jar's org.json is a stub in unit tests).

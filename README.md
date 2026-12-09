@@ -32,6 +32,10 @@ phone's active VPN. No root.
   a failed update keeps the old list).
 - Backup: export and import all settings as a JSON file
   (Settings > Backup); the password is never included.
+- Hotspot mode check (Settings > Hotspot mode (no proxy)): Shizuku
+  status with Install / Open / Grant actions, and a "Check this
+  phone" compatibility verdict from a shell-side helper. No
+  tethering yet.
 - Outbound mode (default / VPN only / Wi-Fi / mobile) with a VPN kill
   switch, and an exit-IP check.
 - "Connect your laptop" page with address picker, endpoint rows, credentials

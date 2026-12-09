@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.7.5 — Shizuku support and Hotspot Mode check
+
+- Settings gains one row, "Hotspot mode (no proxy)": Shizuku status
+  (not installed / not running / permission required / ready) with
+  the matching Install / Open Shizuku / Grant permission button,
+  and a "Check this phone" button. The check binds a Shizuku user
+  service (shell process, AIDL contract in `hotspot/`) that reports
+  whether the test-network APIs exist on this device
+  (TestNetworkManager, createTunInterface, setupTestNetwork,
+  teardownTestNetwork, TetheringManager.setPreferTestNetworks) and
+  shows the verdict: SUPPORTED only on SDK 33+ with an ARM ABI and
+  all APIs present, UNSUPPORTED_YET on SDK 30-32, UNSUPPORTED
+  below that or when pieces are missing. Still no session and no
+  tethering; Home and the power button are untouched.
+
 ## 0.7.4 — Userspace datapath imported (build only)
 
 - The Go userspace datapath from shizzi (MIT, see
