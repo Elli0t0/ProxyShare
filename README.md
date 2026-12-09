@@ -84,6 +84,10 @@ records metadata: client IP, target host:port, protocol, byte counts.
   subscriptions, OISD ads list), session log, diagnostics ring buffer,
   PAC server, speed sampler, usage counters.
 - `engine/` — thin JNI wrapper only. No proxy logic in Kotlin.
+- `datapath/` — userspace datapath (Go), copied as-is from
+  [shizzi](https://github.com/carlelieser/shizzi) (MIT; see
+  `THIRD_PARTY_NOTICES.md`). Bound into an AAR with gomobile at build
+  time and packaged in the APK; not called from Kotlin yet.
 - `service/` — Android foreground service hosting the engine.
 - `data/` — settings persistence (DataStore).
 - `ui/` — screens, theme, components.
@@ -106,6 +110,9 @@ the previous one.
 
 ## Credits
 
+- Userspace datapath (`datapath/`): copied from
+  [shizzi](https://github.com/carlelieser/shizzi) by Carlos Santos,
+  MIT License (see `THIRD_PARTY_NOTICES.md`).
 - Ads & trackers list (Settings > Routing rules > Rule sets, bundled as
   `app/src/main/assets/rules/ads-oisd-small.txt`): OISD small
   (oisd.nl), CC BY-NC-SA 4.0.

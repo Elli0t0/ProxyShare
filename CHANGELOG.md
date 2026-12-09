@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.7.4 — Userspace datapath imported (build only)
+
+- The Go userspace datapath from shizzi (MIT, see
+  `THIRD_PARTY_NOTICES.md`) now lives in `datapath/` at the repo
+  root, copied as-is with its tests. Gradle binds it into an AAR
+  with gomobile (arm64 + arm, androidapi 26) and packages it in the
+  APK; CI sets up Go, installs the pinned NDK 27.0.12077973 (shared
+  with cargo-ndk), installs the pinned gomobile, and runs
+  `go mod verify` + `go test ./...`. Nothing calls the datapath
+  from Kotlin yet: no UI and no behavior change, the Rust engine
+  and the existing proxy mode work exactly as before.
+
 ## 0.7.3 — Connect page dark-mode fix
 
 - Connect page: wrapped in Surface to fix dark-mode white

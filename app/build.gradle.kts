@@ -13,6 +13,9 @@ val appVersionCode = (project.findProperty("VERSION_CODE") as? String)?.toIntOrN
 android {
     namespace = "io.github.elli0t0.proxyshare"
     compileSdk = 36
+    // Pinned so the Rust engine (cargo-ndk) and the Go datapath
+    // (gomobile) build against the same NDK.
+    ndkVersion = "27.0.12077973"
 
     defaultConfig {
         applicationId = "io.github.elli0t0.proxyshare"
@@ -149,12 +152,37 @@ val cargoBuildRelease = tasks.register<Exec>("cargoBuildRelease") {
     )
 }
 
+// Go datapath build (gomobile). The userspace datapath in /datapath
+// (copied from shizzi, MIT; see THIRD_PARTY_NOTICES.md) is bound into
+// an AAR that the app packages. Nothing calls it from Kotlin yet.
+val gomobileBind by tasks.registering(Exec::class) {
+    val goModule = rootProject.layout.projectDirectory.dir("datapath")
+    val outputAar = layout.buildDirectory.file("gomobile/datapath.aar")
+    inputs.dir(goModule)
+    outputs.file(outputAar)
+    val goBin = File(System.getProperty("user.home"), "go/bin")
+    environment("PATH", "${goBin.absolutePath}:${System.getenv("PATH")}")
+    environment("ANDROID_NDK_HOME", android.ndkDirectory.absolutePath)
+    environment("ANDROID_HOME", android.sdkDirectory.absolutePath)
+    workingDir = goModule.asFile
+    doFirst { outputAar.get().asFile.parentFile.mkdirs() }
+    // Plain command line: keeps the configuration cache happy (see the
+    // comment on cargoToolchainCheck in this file).
+    commandLine(
+        File(goBin, "gomobile").absolutePath, "bind",
+        "-target=android/arm64,android/arm",
+        "-androidapi", "26",
+        "-o", outputAar.get().asFile.absolutePath, ".",
+    )
+}
+
 // preDebugBuild / preReleaseBuild are registered by AGP only after the
 // build script is evaluated, so tasks.named() throws at configuration time
 // ("Task with name 'preDebugBuild' not found"). configureEach fires when
 // the task is registered, whenever that happens.
 tasks.configureEach {
     when (name) {
+        "preBuild" -> dependsOn(gomobileBind)
         "preDebugBuild" -> dependsOn(cargoBuild)
         "preReleaseBuild" -> dependsOn(cargoBuildRelease)
     }
@@ -175,6 +203,9 @@ dependencies {
     // QR codes on the Connect page (0.6.5): the pure-Java ZXing core,
     // no Android or camera code.
     implementation(libs.zxing.core)
+    // Userspace datapath (0.7.4): the Go module in /datapath, bound
+    // into this AAR by gomobileBind above. Not called from Kotlin yet.
+    implementation(files(layout.buildDirectory.file("gomobile/datapath.aar")))
     testImplementation(libs.junit)
     // Test-only: the real org.json, so parseLatestRelease can run on
     // the JVM (android.jar's org.json is a stub in unit tests).
