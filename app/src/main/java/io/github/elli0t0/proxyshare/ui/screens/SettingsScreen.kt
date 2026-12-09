@@ -25,7 +25,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Face
-import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.PlayArrow
@@ -257,7 +256,7 @@ fun SettingsScreen(
 }
 
 /** Which sub-page of Settings is open, if any. */
-enum class SettingsPage { SERVER, SECURITY, RULES, LIMITS, BATTERY, APPEARANCE, BACKUP, HOTSPOT }
+enum class SettingsPage { SERVER, SECURITY, RULES, LIMITS, BATTERY, APPEARANCE, BACKUP }
 
 @Composable
 private fun SettingsList(
@@ -413,7 +412,6 @@ private fun SettingsDetail(
                 saveRestart = saveRestart,
                 onShowSnackbar = onShowSnackbar,
             )
-            SettingsPage.HOTSPOT -> HotspotScreen()
         }
     }
 }
@@ -580,7 +578,6 @@ private fun pageIcon(page: SettingsPage): ImageVector = when (page) {
     SettingsPage.BATTERY -> Icons.Filled.PlayArrow
     SettingsPage.APPEARANCE -> Icons.Filled.Face
     SettingsPage.BACKUP -> Icons.Filled.Share
-    SettingsPage.HOTSPOT -> Icons.Filled.Home
 }
 
 private fun pageTitle(page: SettingsPage): Int = when (page) {
@@ -591,7 +588,6 @@ private fun pageTitle(page: SettingsPage): Int = when (page) {
     SettingsPage.BATTERY -> R.string.settings_battery_startup
     SettingsPage.APPEARANCE -> R.string.settings_appearance
     SettingsPage.BACKUP -> R.string.settings_backup
-    SettingsPage.HOTSPOT -> R.string.settings_hotspot
 }
 
 private fun pageSummary(page: SettingsPage, settings: AppSettings): String = when (page) {
@@ -602,7 +598,6 @@ private fun pageSummary(page: SettingsPage, settings: AppSettings): String = whe
     SettingsPage.BATTERY -> batterySummary(settings)
     SettingsPage.APPEARANCE -> appearanceSummary(settings)
     SettingsPage.BACKUP -> "Export / import as JSON"
-    SettingsPage.HOTSPOT -> "Check Shizuku and this phone"
 }
 
 @Composable

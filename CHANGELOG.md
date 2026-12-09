@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.8 — Hotspot Mode experiment removed from main
+
+- Hotspot Mode experiment removed from main (kept on branch
+  hotspot-mode-wip); same features as 0.7.3. The Shizuku helper
+  could not start on the test phone, so main is back to the
+  proxy-only app: no datapath, no Shizuku, no Hotspot row.
+
 ## 0.7.7 — Hotspot helper no-arg constructor
 
 - TetherService now has only the public no-arg constructor: Shizuku
