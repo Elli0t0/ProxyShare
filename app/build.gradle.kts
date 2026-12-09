@@ -162,8 +162,13 @@ val gomobileBind by tasks.registering(Exec::class) {
     outputs.file(outputAar)
     val goBin = File(System.getProperty("user.home"), "go/bin")
     environment("PATH", "${goBin.absolutePath}:${System.getenv("PATH")}")
-    environment("ANDROID_NDK_HOME", android.ndkDirectory.absolutePath)
-    environment("ANDROID_HOME", android.sdkDirectory.absolutePath)
+    // AGP 9 has no android.ndkDirectory / android.sdkDirectory: CI
+    // exports ANDROID_HOME and ANDROID_NDK_HOME (pinned NDK step).
+    val androidHome = System.getenv("ANDROID_HOME") ?: System.getenv("ANDROID_SDK_ROOT") ?: ""
+    val ndkHome = System.getenv("ANDROID_NDK_HOME")
+        ?: File(androidHome, "ndk/27.0.12077973").absolutePath
+    environment("ANDROID_NDK_HOME", ndkHome)
+    environment("ANDROID_HOME", androidHome)
     workingDir = goModule.asFile
     doFirst { outputAar.get().asFile.parentFile.mkdirs() }
     // Plain command line: keeps the configuration cache happy (see the
